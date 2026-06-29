@@ -1,4 +1,4 @@
-class MovieMovieDB {
+class MovieMovieDB {// este es el modelo de api de peliculas se dividio en dos archicos movie_moviedb  y moviedb_response 
     final bool adult;
     final String backdropPath;
     final List<int> genreIds;

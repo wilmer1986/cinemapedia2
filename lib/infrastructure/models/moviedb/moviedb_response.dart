@@ -1,6 +1,6 @@
 
 import 'movie_moviedb.dart';
-
+// este es el modelo de api de peliculas se dividio en dos archicos movie_moviedb  y moviedb_response 
 class MovieDbResponse {
     final Dates? dates;
     final int page;
@@ -17,7 +17,7 @@ class MovieDbResponse {
     });
 
     factory MovieDbResponse.fromJson(Map<String, dynamic> json) => MovieDbResponse(
-        dates: json["dates"] ? Dates.fromJson(json["dates"]): null,
+        dates: json["dates"] !=null ? Dates.fromJson(json["dates"]): null,
         page: json["page"],
         results: List<MovieMovieDB>.from(json["results"].map((x) => MovieMovieDB.fromJson(x))),
         totalPages: json["total_pages"],
