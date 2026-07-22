@@ -1,3 +1,5 @@
+import 'package:animate_do/animate_do.dart';
+import 'package:cinemapedia/config/helpers/human_formats.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:flutter/material.dart';
 
@@ -44,14 +46,74 @@ class MovieHorizontalListview extends StatelessWidget {
 
 // vamos a crear un funcion slide para el listview builder
 class _Slide extends StatelessWidget {
-  
   final Movie movie;
 
   const _Slide({required this.movie});
 
   @override
   Widget build(BuildContext context) {
-    return Placeholder();
+    final textStyles = Theme.of(context).textTheme;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          //* imagen
+          SizedBox(
+            width: 120,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Image.network(
+                movie.posterPath,
+                fit: BoxFit.cover,
+                width: 120,
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress != null) {
+                    return const Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: Center(
+                        child: CircularProgressIndicator(strokeWidth: 3),
+                      ),
+                    );
+                  }
+
+                  return FadeIn(child: child);
+                  // return child;
+                },
+              ),
+            ),
+          ),
+
+          SizedBox(height: 5),
+
+          //* title
+          SizedBox(width: 150, 
+          child: Text(
+          movie.title,
+          maxLines: 2,
+          style: textStyles.titleSmall ,
+
+            )
+            ),
+
+            //* Rating
+          Row(
+            children: [
+              Icon(Icons.star_half_outlined,color: Colors.yellow.shade800,),
+              const SizedBox(width: 3,),
+              Text(HumanFormats.dobleDigito(movie.voteAverage),style: textStyles.bodyMedium?.copyWith(color: Colors.yellow.shade800),),
+             // Text('${movie.voteAverage}',style: textStyles.bodyMedium?.copyWith(color: Colors.yellow.shade800),),
+              const SizedBox(width: 10,),
+              Text(HumanFormats.number(movie.popularity),style:textStyles.bodySmall ,),
+              
+            ],
+          ),
+
+
+        ],
+      ),
+    );
   }
 }
 
