@@ -14,8 +14,7 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       body: _HomeView(),
       bottomNavigationBar: CustomBottomNavigation(),
-      
-      );
+    );
   }
 }
 
@@ -40,33 +39,92 @@ class _HomeViewState extends ConsumerState<_HomeView> {
   Widget build(BuildContext context) {
     final nowPlayingMovies = ref.watch(nowPlayingMoviesProvider);
 
-    final slideShowMovies = ref.watch(moviesSlideshowProvider) ;
+    final slideShowMovies = ref.watch(moviesSlideshowProvider);
 
-    return Column(
-      children: [
-        CustomAppbbar(),
+    return CustomScrollView(
+      slivers: [
+           
+       SliverAppBar(
+        floating: true,
+      
+        flexibleSpace: FlexibleSpaceBar(
+          title: CustomAppbbar(),
+        ),
+       ),    
 
-        MoviesSlideshow(movies: slideShowMovies),
+        SliverList(
+          delegate: SliverChildBuilderDelegate((context, index) {
+            return Column(
+              children: [
+               // CustomAppbbar(),
 
-        //Expanded(
-        //child: ListView.builder(
-        //itemCount: nowPlayingMovies.length,
-        //itemBuilder: (context, index) {
-        //final movie = nowPlayingMovies[index];
-        //return ListTile(
-        //title: Text(movie.title),
-        // );
-        // },
-        // ),
-        //)
-        MovieHorizontalListview(
-          movies: nowPlayingMovies,
-          title: 'En cines',
-          subTitle: 'Lunes 20',
-          
+                MoviesSlideshow(movies: slideShowMovies),
 
-          
-          )
+                //Expanded(
+                //child: ListView.builder(
+                //itemCount: nowPlayingMovies.length,
+                //itemBuilder: (context, index) {
+                //final movie = nowPlayingMovies[index];
+                //return ListTile(
+                //title: Text(movie.title),
+                // );
+                // },
+                // ),
+                //)
+                MovieHorizontalListview(
+                  movies: nowPlayingMovies,
+                  title: 'En cines',
+                  subTitle: 'Lunes 20',
+                  loadNextPage: () {
+                    ref.read(nowPlayingMoviesProvider.notifier).loadNextPage();
+                  },
+                ),
+                MovieHorizontalListview(
+                  movies: nowPlayingMovies,
+                  title: 'futbol',
+                  subTitle: 'liga aguila',
+                  loadNextPage: () {
+                    ref.read(nowPlayingMoviesProvider.notifier).loadNextPage();
+                  },
+                ),
+                MovieHorizontalListview(
+                  movies: nowPlayingMovies,
+                  title: 'niños',
+                  subTitle: 'divertido',
+                  loadNextPage: () {
+                    ref.read(nowPlayingMoviesProvider.notifier).loadNextPage();
+                  },
+                ),
+                MovieHorizontalListview(
+                  movies: nowPlayingMovies,
+                  title: 'mejor anime',
+                  subTitle: 'este mes',
+                  loadNextPage: () {
+                    ref.read(nowPlayingMoviesProvider.notifier).loadNextPage();
+                  },
+                ),
+                MovieHorizontalListview(
+                  movies: nowPlayingMovies,
+                  title: 'solo chicas',
+                  subTitle: 'proximo mes',
+                  loadNextPage: () {
+                    ref.read(nowPlayingMoviesProvider.notifier).loadNextPage();
+                  },
+                ),
+                MovieHorizontalListview(
+                  movies: nowPlayingMovies,
+                  title: 'cine xxx',
+                  subTitle: 'Lunes 20',
+                  loadNextPage: () {
+                    ref.read(nowPlayingMoviesProvider.notifier).loadNextPage();
+                  },
+                ),
+
+                SizedBox(height: 100),
+              ],
+            );
+          }, childCount: 1),
+        ),
       ],
     );
   }

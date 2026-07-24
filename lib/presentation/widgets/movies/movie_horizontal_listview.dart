@@ -3,7 +3,7 @@ import 'package:cinemapedia/config/helpers/human_formats.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:flutter/material.dart';
 
-class MovieHorizontalListview extends StatelessWidget {
+class MovieHorizontalListview extends StatefulWidget {
   // argumentos que voy a necesitar, el list de las peliculas
   final List<Movie> movies; // obligatorio
   final String? title; // opcional
@@ -19,22 +19,54 @@ class MovieHorizontalListview extends StatelessWidget {
   });
 
   @override
+  State<MovieHorizontalListview> createState() =>
+      _MovieHorizontalListviewState();
+}
+
+class _MovieHorizontalListviewState extends State<MovieHorizontalListview> {
+  // es la barrita de reproduccion donde se puede pausar  y continuar
+  final scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+
+    scrollController.addListener(() {
+      if (widget.loadNextPage == null) return;
+
+      if ((scrollController.position.pixels + 200) >=
+          scrollController.position.maxScrollExtent) {
+       
+
+        widget.loadNextPage!();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 350, // altura
+      height: 300, // altura
       child: Column(
         children: [
           // pregunto si el titulo o subtitulo es diferente de null para renderizar o mostar el titulo o subtitulo
-          if (title != null || subTitle != null)
-            _Title(title: title, subTitle: subTitle),
+          if (widget.title != null || widget.subTitle != null)
+            _Title(title: widget.title, subTitle: widget.subTitle),
 
           Expanded(
             child: ListView.builder(
-              itemCount: movies.length,
+              controller: scrollController,
+              itemCount: widget.movies.length,
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
               itemBuilder: (context, index) {
-                return _Slide(movie: movies[index]);
+                return _Slide(movie: widget.movies[index]);
               },
             ),
           ),
@@ -88,29 +120,34 @@ class _Slide extends StatelessWidget {
           SizedBox(height: 5),
 
           //* title
-          SizedBox(width: 150, 
-          child: Text(
-          movie.title,
-          maxLines: 2,
-          style: textStyles.titleSmall ,
-
-            )
-            ),
-
-            //* Rating
-          Row(
-            children: [
-              Icon(Icons.star_half_outlined,color: Colors.yellow.shade800,),
-              const SizedBox(width: 3,),
-              Text(HumanFormats.dobleDigito(movie.voteAverage),style: textStyles.bodyMedium?.copyWith(color: Colors.yellow.shade800),),
-             // Text('${movie.voteAverage}',style: textStyles.bodyMedium?.copyWith(color: Colors.yellow.shade800),),
-              const SizedBox(width: 10,),
-              Text(HumanFormats.number(movie.popularity),style:textStyles.bodySmall ,),
-              
-            ],
+          SizedBox(
+            width: 150,
+            child: Text(movie.title, maxLines: 2, style: textStyles.titleSmall),
           ),
 
+          //* Rating
+          SizedBox(
+            width: 150,
+            child: Row(
+              children: [
+                Icon(Icons.star_half_outlined, color: Colors.yellow.shade800),
+                const SizedBox(width: 3),
+                Text(
+                  HumanFormats.dobleDigito(movie.voteAverage),
+                  style: textStyles.bodyMedium?.copyWith(
+                    color: Colors.yellow.shade800,
+                  ),
+                ),
+                // Text('${movie.voteAverage}',style: textStyles.bodyMedium?.copyWith(color: Colors.yellow.shade800),),
+                const SizedBox(width: 35),
 
+                Text(
+                  HumanFormats.number(movie.popularity),
+                  style: textStyles.bodySmall,
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -146,6 +183,7 @@ class _Title extends StatelessWidget {
           const Spacer(),
           const Spacer(),
           const Spacer(),
+          const Spacer(),
 
           if (subTitle != null)
             FilledButton.tonal(
@@ -154,6 +192,7 @@ class _Title extends StatelessWidget {
               child: Text(subTitle!),
             ), // puede ser nulo debo evaluar
 
+          const Spacer(),
           const Spacer(),
         ],
       ),

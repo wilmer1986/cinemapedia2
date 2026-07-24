@@ -20,7 +20,11 @@ class MoviedbDatasource extends MoviesDatasource {
 
   @override
   Future<List<Movie>> getNowPlaying({int page = 1}) async {
-    final response = await dio.get('/movie/now_playing');// dio se conecta por el metodo get a the moviedb
+    final response = await dio.get('/movie/now_playing',
+     queryParameters: {
+      'page':page
+     }
+    );// dio se conecta por el metodo get a the moviedb
     final movieDBResponse = MovieDbResponse.fromJson(response.data);// usa models moviedb el archivo moviedb_response, usa el constructor moviedbresponse.fromjson
     // results es list tipo moviemoviedb, pregunto si tiene posterpath, si tiene continuo si no tiene envio valor de no poster
     
