@@ -7,7 +7,7 @@ import 'package:cinemapedia/domain/entities/movie.dart';
 
 //el objetivo del datasource es leer la respuesta en el metodo getnowplaying y regresar un listado de movie
 class MoviedbDatasource extends MoviesDatasource {
-  // cliente de peticiones http para themoviedb, el datasource se conecta por dio a api de pelis 
+  // cliente de peticiones http para themoviedb, el datasource se conecta por dio a api de pelis
   final dio = Dio(
     BaseOptions(
       baseUrl: 'https://api.themoviedb.org/3',
@@ -18,21 +18,57 @@ class MoviedbDatasource extends MoviesDatasource {
     ),
   ); // nivel de propiedad de la clase
 
-  @override
-  Future<List<Movie>> getNowPlaying({int page = 1}) async {
-    final response = await dio.get('/movie/now_playing',
-     queryParameters: {
-      'page':page
-     }
-    );// dio se conecta por el metodo get a the moviedb
-    final movieDBResponse = MovieDbResponse.fromJson(response.data);// usa models moviedb el archivo moviedb_response, usa el constructor moviedbresponse.fromjson
+
+  // se crea una funcion para simplificar los metodos getnowplayin y popular que usan el mismo codigo
+  List<Movie> _jsonToMovies(Map<String, dynamic> json) {
+    final movieDBResponse = MovieDbResponse.fromJson(
+      json,
+    ); // usa models moviedb el archivo moviedb_response, usa el constructor moviedbresponse.fromjson
     // results es list tipo moviemoviedb, pregunto si tiene posterpath, si tiene continuo si no tiene envio valor de no poster
-    
-    final List<Movie> movies = movieDBResponse.results// pregunto si la pelicula tiene posterpath, si no tiene la descarto y continuo con el mapeo
-        .where((moviedb)=> moviedb.posterPath != 'no-poster')
+
+    final List<Movie> movies = movieDBResponse
+        .results // pregunto si la pelicula tiene posterpath, si no tiene la descarto y continuo con el mapeo
+        .where((moviedb) => moviedb.posterPath != 'no-poster')
         .map((moviedb) => MovieMapper.movieDBToEntity(moviedb))
         .toList();
 
     return movies;
+  }
+
+  @override
+  Future<List<Movie>> getNowPlaying({int page = 1}) async {
+    final response = await dio.get(
+      '/movie/now_playing',
+      queryParameters: {'page': page},
+    ); // dio se conecta por el metodo get a the moviedb
+
+    return _jsonToMovies(response.data);
+  }
+
+  @override
+  Future<List<Movie>> getPopular({int page = 1}) async {
+    final response = await dio.get(
+      '/movie/popular',
+      queryParameters: {'page': page},
+    ); // dio se conecta por el metodo get a the moviedb
+    
+
+    return _jsonToMovies(response.data);
+  }
+  
+  @override
+  Future<List<Movie>> getUpcoming({int page = 1}) async{
+
+    final response = await dio.get(
+      '/movie/upcoming',
+      queryParameters: {'page': page},
+    ); // dio se conecta por el metodo get a the moviedb
+    
+
+    return _jsonToMovies(response.data);
+
+    
+
+
   }
 }
