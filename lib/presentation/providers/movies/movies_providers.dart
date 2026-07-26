@@ -20,15 +20,23 @@ final popularMoviesProvider =
       return MoviesNotifier(fetchMoreMovies: fetchMoreMovies);
     });
 
-
-  final upcomingMoviesProvider =
+final upcomingMoviesProvider =
     StateNotifierProvider<MoviesNotifier, List<Movie>>((ref) {
       // ES UN PROVEDOR DE INFORMACION QEU NOTIFICA CUANDO CAMBIA EL ESTADO
 
       final fetchMoreMovies = ref.watch(movieRepositoryProvider).getUpcoming;
 
       return MoviesNotifier(fetchMoreMovies: fetchMoreMovies);
-    });  
+    });
+
+final topratedMoviesProvider =
+    StateNotifierProvider<MoviesNotifier, List<Movie>>((ref) {
+      // ES UN PROVEDOR DE INFORMACION QEU NOTIFICA CUANDO CAMBIA EL ESTADO
+
+      final fetchMoreMovies = ref.watch(movieRepositoryProvider).getTopRated;
+
+      return MoviesNotifier(fetchMoreMovies: fetchMoreMovies);
+    });
 
 typedef MovieCallback = Future<List<Movie>> Function({int page});
 

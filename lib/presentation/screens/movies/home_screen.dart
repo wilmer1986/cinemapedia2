@@ -34,6 +34,8 @@ class _HomeViewState extends ConsumerState<_HomeView> {
 
     ref.read(nowPlayingMoviesProvider.notifier).loadNextPage();
     ref.read(popularMoviesProvider.notifier).loadNextPage();
+    ref.read(topratedMoviesProvider.notifier).loadNextPage();
+    ref.read(upcomingMoviesProvider.notifier).loadNextPage();
   }
 
   @override
@@ -44,23 +46,24 @@ class _HomeViewState extends ConsumerState<_HomeView> {
 
     final popularMovies = ref.watch(popularMoviesProvider);
 
+    final topRatedMovies = ref.watch(topratedMoviesProvider);
+
+    final upcomingMovies = ref.watch(upcomingMoviesProvider);
+    
+
     return CustomScrollView(
       slivers: [
-           
-       SliverAppBar(
-        floating: true,
-      
-        flexibleSpace: FlexibleSpaceBar(
-          title: CustomAppbbar(),
+        SliverAppBar(
+          floating: true,
+
+          flexibleSpace: FlexibleSpaceBar(title: CustomAppbbar()),
         ),
-       ),    
 
         SliverList(
           delegate: SliverChildBuilderDelegate((context, index) {
             return Column(
               children: [
-               // CustomAppbbar(),
-
+                // CustomAppbbar(),
                 MoviesSlideshow(movies: slideShowMovies),
 
                 //Expanded(
@@ -84,14 +87,14 @@ class _HomeViewState extends ConsumerState<_HomeView> {
                 ),
                 MovieHorizontalListview(
                   movies: popularMovies,
-                  title: 'pupulares',
+                  title: 'Populares',
                   //subTitle: 'liga aguila',
                   loadNextPage: () {
                     ref.read(popularMoviesProvider.notifier).loadNextPage();
                   },
                 ),
                 MovieHorizontalListview(
-                  movies: nowPlayingMovies,
+                  movies: upcomingMovies,
                   title: 'upcoming',
                   subTitle: 'proximamente',
                   loadNextPage: () {
@@ -99,11 +102,11 @@ class _HomeViewState extends ConsumerState<_HomeView> {
                   },
                 ),
                 MovieHorizontalListview(
-                  movies: nowPlayingMovies,
-                  title: 'mejor anime',
-                  subTitle: 'este mes',
+                  movies: topRatedMovies,
+                  title: 'top rated',
+                  subTitle: 'mejor calificadas',
                   loadNextPage: () {
-                    ref.read(nowPlayingMoviesProvider.notifier).loadNextPage();
+                    ref.read(topratedMoviesProvider.notifier).loadNextPage();
                   },
                 ),
                 MovieHorizontalListview(

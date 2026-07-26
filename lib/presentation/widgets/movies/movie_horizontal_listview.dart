@@ -175,15 +175,15 @@ class _Title extends StatelessWidget {
       // dentro del container para poner un children o  row o colum se usa un child
       child: Row(
         children: [
-          const Spacer(),
+           SizedBox(width: 10,),
           if (title != null)
             Text(title!, style: titleStyle), // puede ser nulo debo evaluar
 
           const Spacer(),
           const Spacer(),
           const Spacer(),
-          const Spacer(),
-          const Spacer(),
+       
+          
 
           if (subTitle != null)
             FilledButton.tonal(
@@ -192,8 +192,8 @@ class _Title extends StatelessWidget {
               child: Text(subTitle!),
             ), // puede ser nulo debo evaluar
 
-          const Spacer(),
-          const Spacer(),
+           SizedBox(width: 10,),
+       
         ],
       ),
     );

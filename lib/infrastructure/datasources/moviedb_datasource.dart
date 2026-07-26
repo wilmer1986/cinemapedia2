@@ -71,4 +71,18 @@ class MoviedbDatasource extends MoviesDatasource {
 
 
   }
+  
+  @override
+  Future<List<Movie>> getTopRated({int page = 1}) async{
+   
+   final response = await dio.get(
+      '/movie/top_rated',
+      queryParameters: {'page': page},
+    ); // dio se conecta por el metodo get a the moviedb
+    
+
+    return _jsonToMovies(response.data);
+
+
+  }
 }
