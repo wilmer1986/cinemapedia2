@@ -2,6 +2,7 @@ import 'package:animate_do/animate_do.dart';
 import 'package:cinemapedia/config/helpers/human_formats.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class MovieHorizontalListview extends StatefulWidget {
   // argumentos que voy a necesitar, el list de las peliculas
@@ -36,8 +37,6 @@ class _MovieHorizontalListviewState extends State<MovieHorizontalListview> {
 
       if ((scrollController.position.pixels + 200) >=
           scrollController.position.maxScrollExtent) {
-       
-
         widget.loadNextPage!();
       }
     });
@@ -110,7 +109,13 @@ class _Slide extends StatelessWidget {
                     );
                   }
 
-                  return FadeIn(child: child);
+                  return GestureDetector(
+
+                    onTap:() => context.push('/movie/${ movie.id}') ,
+                    child:  FadeIn(child: child),
+                  );
+
+                 
                   // return child;
                 },
               ),
@@ -175,15 +180,13 @@ class _Title extends StatelessWidget {
       // dentro del container para poner un children o  row o colum se usa un child
       child: Row(
         children: [
-           SizedBox(width: 10,),
+          SizedBox(width: 10),
           if (title != null)
             Text(title!, style: titleStyle), // puede ser nulo debo evaluar
 
           const Spacer(),
           const Spacer(),
           const Spacer(),
-       
-          
 
           if (subTitle != null)
             FilledButton.tonal(
@@ -192,8 +195,7 @@ class _Title extends StatelessWidget {
               child: Text(subTitle!),
             ), // puede ser nulo debo evaluar
 
-           SizedBox(width: 10,),
-       
+          SizedBox(width: 10),
         ],
       ),
     );
