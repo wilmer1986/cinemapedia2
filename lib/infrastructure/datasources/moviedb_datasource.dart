@@ -1,3 +1,4 @@
+import 'package:cinemapedia/infrastructure/models/moviedb/movie_details.dart';
 import 'package:dio/dio.dart';
 import 'package:cinemapedia/config/constants/environment.dart';
 import 'package:cinemapedia/domain/datasources/movies_datasource.dart';
@@ -17,7 +18,6 @@ class MoviedbDatasource extends MoviesDatasource {
       },
     ),
   ); // nivel de propiedad de la clase
-
 
   // se crea una funcion para simplificar los metodos getnowplayin y popular que usan el mismo codigo
   List<Movie> _jsonToMovies(Map<String, dynamic> json) {
@@ -51,38 +51,43 @@ class MoviedbDatasource extends MoviesDatasource {
       '/movie/popular',
       queryParameters: {'page': page},
     ); // dio se conecta por el metodo get a the moviedb
-    
 
     return _jsonToMovies(response.data);
   }
-  
-  @override
-  Future<List<Movie>> getUpcoming({int page = 1}) async{
 
+  @override
+  Future<List<Movie>> getUpcoming({int page = 1}) async {
     final response = await dio.get(
       '/movie/upcoming',
       queryParameters: {'page': page},
     ); // dio se conecta por el metodo get a the moviedb
-    
 
     return _jsonToMovies(response.data);
-
-    
-
-
   }
-  
+
   @override
-  Future<List<Movie>> getTopRated({int page = 1}) async{
-   
-   final response = await dio.get(
+  Future<List<Movie>> getTopRated({int page = 1}) async {
+    final response = await dio.get(
       '/movie/top_rated',
       queryParameters: {'page': page},
     ); // dio se conecta por el metodo get a the moviedb
-    
 
     return _jsonToMovies(response.data);
+  }
 
+  @override
+  Future<Movie> getMovieById(String id) async {
+    final response = await dio.get(
+      '/movie/$id',
+    ); // dio se conecta por el metodo get a the moviedb
+    if (response.statusCode != 200) {
+      throw Exception('Movie with id : $id not found');
+    }
 
+    final movieDetails = MovieDetails.fromJson(response.data);
+
+    final Movie movie = MovieMapper.movieDetailsToEntity(movieDetails);
+
+    return movie;
   }
 }
