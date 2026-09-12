@@ -90,4 +90,14 @@ class MoviedbDatasource extends MoviesDatasource {
 
     return movie;
   }
+
+  @override
+  Future<List<Movie>> searchMovies(String query) async{
+   final response = await dio.get(
+      '/search/movie',
+      queryParameters: {'query': query},
+    ); // dio se conecta por el metodo get a the moviedb
+
+    return _jsonToMovies(response.data);
+  }
 }
