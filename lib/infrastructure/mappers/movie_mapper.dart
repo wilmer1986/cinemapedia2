@@ -23,7 +23,7 @@ class MovieMapper {
         (moviedb.posterPath !=
             '') // ternario pregunto si cuando leo los datos de the moviedb no hay datos solo cadena vacia,le doy el valor de no poster, pero si hay datos envio eldatos de the movie db
         ? 'https://image.tmdb.org/t/p/w500${moviedb.posterPath}'
-        : 'no-poster',
+        : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT09nwhzOzTlmNO46aM52aZ8INZjVrljs7ZbydnUwQurw&s=10',
     releaseDate: moviedb.releaseDate != null ? moviedb.releaseDate! : DateTime.now(),
     title: moviedb.title,
     video: moviedb.video,

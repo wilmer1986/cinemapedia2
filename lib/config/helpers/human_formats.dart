@@ -19,4 +19,16 @@ class HumanFormats {
     ).format(number);
     return formatoDigito;
   }
+  
+  static String numbervote(double number,[int decimals = 0]) {
+   // double corrected = number * 1000;
+
+    final formattedNumber = NumberFormat.compactCurrency(
+      decimalDigits: decimals,
+      symbol: '',
+      locale: 'en_US',
+    ).format(number);
+    return formattedNumber;
+  }
+  
 }
