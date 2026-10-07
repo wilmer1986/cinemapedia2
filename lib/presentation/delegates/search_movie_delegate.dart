@@ -9,36 +9,70 @@ typedef SearchMoviesCallback = Future<List<Movie>> Function(String query);
 
 class SearchMovieDelegate extends SearchDelegate<Movie?> {
   final SearchMoviesCallback searchMovies;
+  List<Movie> initialMovies;
 
   StreamController<List<Movie>> debouncedMovies = StreamController.broadcast();
+  StreamController<bool> isLoadingStream = StreamController.broadcast();
 
   Timer? _debounceTimer;
 
-  SearchMovieDelegate({required this.searchMovies});
+  SearchMovieDelegate({
+    required this.searchMovies,
+    this.initialMovies = const [],
+  }) : super(searchFieldLabel: 'Buscar peliculas');
 
   void clearStreams() {
     debouncedMovies.close();
   }
 
   void _onQueryChanged(String query) {
-    print('Query string cambio');
+    //print('Query string cambio');
+    isLoadingStream.add(true);
 
     if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
 
     _debounceTimer = Timer(const Duration(milliseconds: 500), () async {
       // TODO: buscar peliculas y emitir al stream
-      if (query.isEmpty) {
-        debouncedMovies.add([]);
-        return;
-      }
+      //if (query.isEmpty) {
+      // debouncedMovies.add([]);
+      // return;
+      // }
 
       final movies = await searchMovies(query);
+      initialMovies = movies;
       debouncedMovies.add(movies);
+      isLoadingStream.add(false);
     });
   }
 
-  @override
-  String get searchFieldLabel => 'Buscar pelicula';
+  Widget buildResultsAndSuggestions() {
+    return StreamBuilder(
+      initialData: initialMovies,
+      stream: debouncedMovies.stream,
+
+      builder: (context, snapshot) {
+        final movies = snapshot.data ?? [];
+
+        return ListView.builder(
+          itemCount: movies.length,
+          itemBuilder: (context, index) {
+            return _MovieItem(
+              movie: movies[index],
+              onMovieSelected: (context, movie) {
+                clearStreams();
+                close(context, movie);
+              },
+            );
+            //final movie = movies[index];
+            //return ListTile(title: Text(movie.title));
+          },
+        );
+      },
+    );
+  }
+
+  //@override
+  //String get searchFieldLabel => 'Buscar pelicula';
 
   @override
   List<Widget>? buildActions(BuildContext context) {
@@ -47,13 +81,31 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
 
       // el query es propio de searchdelegate, al pulsar lo que hago es igualarlo a cadena vacia para borral
       //  if (query.isNotEmpty)
-      FadeIn(
-        animate: query.isNotEmpty,
-        duration: Duration(milliseconds: 350),
-        child: IconButton(
-          onPressed: () => query = '',
-          icon: Icon(Icons.clear_rounded),
-        ),
+      StreamBuilder(
+        initialData: false,
+        stream: isLoadingStream.stream,
+        builder: (context, snapshot) {
+          if (snapshot.data ?? false) {
+            return SpinPerfect(
+              duration: const Duration(seconds: 20),
+              spins: 10,
+              infinite: true,
+              child: IconButton(
+                onPressed: () => query = '',
+                icon: Icon(Icons.refresh_rounded),
+              ),
+            );
+          }
+
+          return FadeIn(
+            animate: query.isNotEmpty,
+            duration: Duration(milliseconds: 350),
+            child: IconButton(
+              onPressed: () => query = '',
+              icon: Icon(Icons.clear_rounded),
+            ),
+          );
+        },
       ),
     ];
   }
@@ -71,38 +123,14 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
 
   @override
   Widget buildResults(BuildContext context) {
-    return const Text('buildResults');
+    return buildResultsAndSuggestions();
   }
 
   @override
   Widget buildSuggestions(BuildContext context) {
     _onQueryChanged(query);
 
-    return StreamBuilder(
-      //future: searchMovies(query),
-      stream: debouncedMovies.stream,
-
-      builder: (context, snapshot) {
-        //  print('realizando peticion ');
-
-        final movies = snapshot.data ?? [];
-
-        return ListView.builder(
-          itemCount: movies.length,
-          itemBuilder: (context, index) {
-            return _MovieItem(
-              movie: movies[index],
-              onMovieSelected: (context,movie) {
-                clearStreams();
-                close(context, movie);
-              },
-            );
-            //final movie = movies[index];
-            //return ListTile(title: Text(movie.title));
-          },
-        );
-      },
-    );
+    return buildResultsAndSuggestions();
   }
 }
 
