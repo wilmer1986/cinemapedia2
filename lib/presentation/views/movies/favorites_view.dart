@@ -10,7 +10,7 @@ class FavoritesView extends StatelessWidget {
         title: Text('Favorites View'),
       ),
       body: const Center(
-        child: Text('favoitos'),
+        child: Text('favoritos'),
       ),
 
 
