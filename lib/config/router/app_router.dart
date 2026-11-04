@@ -1,16 +1,19 @@
 import 'package:cinemapedia/presentation/screens/screens.dart';
-import 'package:cinemapedia/presentation/views/views.dart';
 import 'package:go_router/go_router.dart';
 
 final approuter = GoRouter(
-  initialLocation: '/',
+  initialLocation: '/home/0',
   routes: [
 
     //rutas padre / hijo
     GoRoute(
-      path: '/', // por defecto es la pagina principal
+      path: '/home/:page', // por defecto es la pagina principal
       name: HomeScreen.name,
-      builder: (context, state) => HomeScreen(),
+      builder: (context, state) {
+        final pageIndex = state.pathParameters['page']?? '0';
+       
+        return  HomeScreen(pageIndex: int.parse(pageIndex) ,);
+      },
       routes: [
      GoRoute(
       path: 'movie/:id',
@@ -24,5 +27,12 @@ final approuter = GoRouter(
       ),
      ]
   ),
+
+  GoRoute(
+    path: '/',
+    redirect: ( _ , _) => '/home/0',
+    ),
+
+
   ],
 );
