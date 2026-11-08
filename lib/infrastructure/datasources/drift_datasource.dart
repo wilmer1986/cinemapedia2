@@ -26,9 +26,42 @@ class DriftDatasource extends LocalStorageDatasource {
   }
 
   @override
-  Future<List<Movie>> loadFavoriteMovies({int limit = 10, int offset = 0}) {
-    // TODO: implement loadFavoriteMovies
-    throw UnimplementedError();
+  Future<List<Movie>> loadFavoriteMovies({
+    int limit = 10,
+    int offset = 0,
+  }) async {
+    // query
+    final query = database.select(database.favoriteMovies)
+      ..limit(limit, offset: offset);
+
+    // ejecutar el query
+    final favoriteMovieRows = await query.get();
+
+    // el tipo de dato de favoritemovierows es favoritemovy debo transormalo
+    // el map devuelve un iterable
+    //al final debo poner .toList para que pase a ser un list
+    final movies = favoriteMovieRows
+        .map(
+          (row) => Movie(
+            adult: false,
+            backdropPath: row.backdropPath,
+            genreIds: const [],
+            id: row.movieId,
+            originalLanguage: '',
+            originalTitle: row.originalTitle,
+            overview: '',
+            popularity: 0,
+            posterPath: row.posterPath,
+            releaseDate: DateTime.now(),
+            title: row.title,
+            video: false,
+            voteAverage: row.voteAverage,
+            voteCount: 0,
+          ),
+        )
+        .toList();
+
+    return movies;
   }
 
   @override
@@ -44,16 +77,17 @@ class DriftDatasource extends LocalStorageDatasource {
       return;
     }
 
-    await database.into(database.favoriteMovies).insert(
-      FavoriteMoviesCompanion.insert(
-        movieId: movie.id,
-        backdropPath: movie.backdropPath ,
-        originalTitle: movie.originalTitle,
-        posterPath: movie.posterPath,
-        title: movie.title,
-        voteAverage: drift.Value(movie.voteAverage) 
-        
-      )
-    );
+    await database
+        .into(database.favoriteMovies)
+        .insert(
+          FavoriteMoviesCompanion.insert(
+            movieId: movie.id,
+            backdropPath: movie.backdropPath,
+            originalTitle: movie.originalTitle,
+            posterPath: movie.posterPath,
+            title: movie.title,
+            voteAverage: drift.Value(movie.voteAverage),
+          ),
+        );
   }
 }
