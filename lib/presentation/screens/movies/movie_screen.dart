@@ -1,5 +1,6 @@
 import 'package:animate_do/animate_do.dart';
 import 'package:cinemapedia/presentation/providers/actors/actors_by_movie_provider.dart';
+import 'package:cinemapedia/presentation/providers/storage/favorite_movies_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
@@ -184,13 +185,15 @@ class _ActorsByMovie extends ConsumerWidget {
   }
 }
 
-class _CustomSliverAppBar extends StatelessWidget {
+// para que esta clase funcione con riverpood debe ser consumerwidget
+// cuando se toca el corazon debe hacer el togle de favoritos y activar los cambios en la base de datos
+class _CustomSliverAppBar extends ConsumerWidget {
   final Movie movie;
 
   const _CustomSliverAppBar({required this.movie});
 
-  @override
-  Widget build(BuildContext context) {
+  @override // se adiciona el ref en el build
+  Widget build(BuildContext context, WidgetRef ref) {
     final size = MediaQuery.of(context).size;
 
     return SliverAppBar(
@@ -200,8 +203,11 @@ class _CustomSliverAppBar extends StatelessWidget {
 
       actions: [
         IconButton(
-          onPressed: () {
-            // TODO: implementar
+          onPressed: () async {
+            // dentro de los metodos para riverpood se usa el read no watch
+            ref
+                .read(favoriteMoviesProvider.notifier)
+                .toggleFavoriteMovie(movie);
           },
           //icon: const Icon(Icons.favorite_border_outlined),
           icon: const Icon(Icons.favorite, color: Colors.red),
@@ -233,28 +239,24 @@ class _CustomSliverAppBar extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               stops: [0.8, 1.0],
-              colors: [Colors.transparent, Colors.black38]
-              ),
-           
-           // sombra del boton de retorno
-             
-             const _CustomGradient(
+              colors: [Colors.transparent, Colors.black38],
+            ),
+
+            // sombra del boton de retorno
+            const _CustomGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               stops: [0.0, 0.2],
               colors: [Colors.black87, Colors.transparent],
-              )                    
-            ,
+            ),
 
             // sombra del boton de favoritos corazon
-
-             const  _CustomGradient(
+            const _CustomGradient(
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
               stops: [0.0, 0.4],
               colors: [Colors.black87, Colors.transparent],
-
-            ),   
+            ),
 
             // const SizedBox.expand(
             //   child: DecoratedBox(
@@ -275,6 +277,7 @@ class _CustomSliverAppBar extends StatelessWidget {
     );
   }
 }
+
 // personalizacion de funcion
 //
 class _CustomGradient extends StatelessWidget {
@@ -288,21 +291,19 @@ class _CustomGradient extends StatelessWidget {
   final List<double> stops;
   final List<Color> colors;
 
-
-// se inicialian los parametros dos obligados y dos opcionales
+  // se inicialian los parametros dos obligados y dos opcionales
   const _CustomGradient({
-     this.begin= Alignment.topCenter,
-     this.end= Alignment.bottomCenter,
+    this.begin = Alignment.topCenter,
+    this.end = Alignment.bottomCenter,
     required this.stops,
     required this.colors,
   });
 
   @override
   Widget build(BuildContext context) {
-
-// en el return se colooca el witget sizedbox
-// en el linear gradient se igualan los parametros con los argumentos
-    return   SizedBox.expand(
+    // en el return se colooca el witget sizedbox
+    // en el linear gradient se igualan los parametros con los argumentos
+    return SizedBox.expand(
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(

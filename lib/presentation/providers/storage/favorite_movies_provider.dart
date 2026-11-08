@@ -27,4 +27,33 @@ class StorageMoviesNotifier extends StateNotifier<Map<int, Movie>> {
   final LocalStorageRepository localStorageRepository;
 
   StorageMoviesNotifier({required this.localStorageRepository}) : super({});
+
+  // este es el metodo para guarda pulsando el corazon
+
+  Future<void> toggleFavoriteMovie(Movie movie) async {
+    // llama al repositorio local para verificar si ya existe la pelicula con el movie.id.
+    // la palabra await hace detener la ejecucion hasta que la base da datos responda
+    // guarda el resultado true o false en la variable
+    final isFavorite = await localStorageRepository.isFavoriteMovie(movie.id);
+    print('isfavorite : $isFavorite');
+    // impactar la base de datos con el await
+    //envia la pelicula al repositorio local para que la guarde
+    // o la elimine si ya existia
+    // el await garantiza que la base de datos se actualice antes de mostrar en pantalla
+    await localStorageRepository.toggleFavoriteMovie(movie);
+    // el await hace que se espera la ejecucion hasta que sea borrada de la base de datos
+
+    // si es true es por que ya esta guardado, hay que borrar
+    if (isFavorite) {
+      state.remove(
+        movie.id,
+      ); // elemina de la base de datos pero no hay cambio en memoria
+      state = {
+        ...state,
+      }; // actualizo el estado en memoria y hace render en el witget
+      return; // este lo que hace para la ejecucion  y salirse del if
+    }
+    // si la pelicula no esta dentro del state lo agregamos
+    state = {...state, movie.id: movie};
+  }
 }
