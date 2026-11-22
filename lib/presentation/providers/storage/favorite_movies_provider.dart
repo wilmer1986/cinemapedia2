@@ -28,6 +28,26 @@ class StorageMoviesNotifier extends StateNotifier<Map<int, Movie>> {
 
   StorageMoviesNotifier({required this.localStorageRepository}) : super({});
 
+  Future<List<Movie>> loadNextPage() async {
+    final movies = await localStorageRepository.loadFavoriteMovies(
+      limit: 10,
+      offset: page * 10,
+    );
+
+    page++;
+
+    //para pasar al state que es un map debo hacer una conversion de list a map, sehace con un for
+
+    final tempMovies = <int, Movie>{};
+
+    for (final movie in movies) {
+      //state = {...state, movie.id: movie};
+      tempMovies[movie.id] = movie;
+    }
+     state = {...state, ...tempMovies};
+    return movies;
+  }
+
   // este es el metodo para guarda pulsando el corazon
 
   Future<void> toggleFavoriteMovie(Movie movie) async {
@@ -35,7 +55,7 @@ class StorageMoviesNotifier extends StateNotifier<Map<int, Movie>> {
     // la palabra await hace detener la ejecucion hasta que la base da datos responda
     // guarda el resultado true o false en la variable
     final isFavorite = await localStorageRepository.isFavoriteMovie(movie.id);
-    print('isfavorite : $isFavorite');
+    //print('isfavorite : $isFavorite');
     // impactar la base de datos con el await
     //envia la pelicula al repositorio local para que la guarde
     // o la elimine si ya existia

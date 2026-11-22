@@ -63,7 +63,7 @@ class MovieMovieDB {// este es el modelo de api de peliculas se dividio en dos a
         "original_title": originalTitle,
         "overview": overview,
         "popularity": popularity,
-        "poster_path": posterPath,
+        "poster_path": posterPath ?? '',
         "release_date":(releaseDate != null)
         ? "${releaseDate!.year.toString().padLeft(4, '0')}-${releaseDate!.month.toString().padLeft(2, '0')}-${releaseDate!.day.toString().padLeft(2, '0')}"
         : null,
