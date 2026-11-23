@@ -44,7 +44,8 @@ class StorageMoviesNotifier extends StateNotifier<Map<int, Movie>> {
       //state = {...state, movie.id: movie};
       tempMovies[movie.id] = movie;
     }
-     state = {...state, ...tempMovies};
+     state = { ...state, ...tempMovies};
+
     return movies;
   }
 

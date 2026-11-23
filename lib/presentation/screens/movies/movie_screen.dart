@@ -208,8 +208,7 @@ class _CustomSliverAppBar extends ConsumerWidget {
         IconButton(
           onPressed: () async {
             // dentro de los metodos para riverpood se usa el read no watch
-            ref
-                .read(favoriteMoviesProvider.notifier)
+            ref.read(favoriteMoviesProvider.notifier)
                 .toggleFavoriteMovie(movie);
             ref.invalidate(isFavoriteMovieProvider(movie.id));
           },
@@ -217,7 +216,7 @@ class _CustomSliverAppBar extends ConsumerWidget {
             data: (isFavorite) => isFavorite
                 ? const Icon(Icons.favorite, color: Colors.red)
                 : const Icon(Icons.favorite_border_outlined),
-            error: (_, _) => throw Exception('error al cargar'),
+            error: (_, _) => throw Exception('error al cargar el estado de favoritos '),
             loading: () => const CircularProgressIndicator(strokeWidth: 2),
           ),
           //icon: const Icon(Icons.favorite_border_outlined),

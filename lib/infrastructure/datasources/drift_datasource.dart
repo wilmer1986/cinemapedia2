@@ -71,7 +71,7 @@ class DriftDatasource extends LocalStorageDatasource {
     // si ya esta guardado la pelicula entonces la borro
     if (isFavorite) {
       final deleteQuery = database.delete(database.favoriteMovies)
-        ..where((tbl) => tbl.movieId.equals(movie.id));
+        ..where((table) => table.movieId.equals(movie.id));
 
       await deleteQuery.go();
       return;
