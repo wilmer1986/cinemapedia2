@@ -208,7 +208,7 @@ class _CustomSliverAppBar extends ConsumerWidget {
         IconButton(
           onPressed: () async {
             // dentro de los metodos para riverpood se usa el read no watch
-            ref.read(favoriteMoviesProvider.notifier)
+           await ref.read(favoriteMoviesProvider.notifier)
                 .toggleFavoriteMovie(movie);
             ref.invalidate(isFavoriteMovieProvider(movie.id));
           },
